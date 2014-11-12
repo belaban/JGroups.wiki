@@ -1,0 +1,20 @@
+= FAQ
+
+== Windows issue with setting `UDP.ip_ttl`
+This fails with the following exception:
+----
+SEVERE: failed setting ip_ttl
+java.lang.reflect.InvocationTargetException
+    at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+    at sun.reflect.NativeMethodAccessorImpl.invoke(Unknown Source)
+    at sun.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)
+    at java.lang.reflect.Method.invoke(Unknown Source)
+    at org.jgroups.protocols.UDP.setTimeToLive(UDP.java:339)
+    at org.jgroups.protocols.UDP.createSockets(UDP.java:368)
+    at org.jgroups.protocols.UDP.start(UDP.java:270)
+    at org.jgroups.stack.ProtocolStack.startStack(ProtocolStack.java:965)
+    ...
+Caused by: java.io.IOException: Method not implemented!
+    at java.net.DualStackPlainDatagramSocketImpl.setTimeToLive(Unknown Source)
+    ... 69 more
+----
