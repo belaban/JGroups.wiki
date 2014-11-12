@@ -1,4 +1,4 @@
-= A collection of frequently asked questions
+= Frequently asked questions
 
 == Windows issue with setting `UDP.ip_ttl`
 This fails with the following exception:
@@ -19,5 +19,9 @@ Caused by: java.io.IOException: Method not implemented!
     ... 69 more
 ----
 
-The problem is that the default `DatagramSocketImpl` chosen (after Windows Vista) is `DualStackPlainDatagramSocketImpl`, which doesn't implement `setTimeToLive()`. The other implementation, `TwoStacksPlainDatagramSocketImpl`, *does* implement `setTimeToLive()` and should be used. This can be done in 2 ways:
+The problem is that the default `DatagramSocketImpl` chosen (after Windows Vista) is `DualStackPlainDatagramSocketImpl`, which doesn't implement `setTimeToLive()`. This means that `UDP.ip_ttl` cannot be set and is always 1.
+
+The other implementation, `TwoStacksPlainDatagramSocketImpl`, *does* implement `setTimeToLive()` and should be used. This can be done in 2 ways:
+
 . Force use of IPv4: `-Djava.net.preferIPv4Stack=true`
+. Use the `impl.prefix` system property to pick the `TwoStacksPlainDatagramSocketImpl` implementation
