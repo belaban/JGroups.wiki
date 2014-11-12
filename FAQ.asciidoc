@@ -24,4 +24,5 @@ The problem is that the default `DatagramSocketImpl` chosen (after Windows Vista
 The other implementation, `TwoStacksPlainDatagramSocketImpl`, *does* implement `setTimeToLive()` and should be used. This can be done in 2 ways:
 
 . Force use of IPv4: `-Djava.net.preferIPv4Stack=true`
-. Use the `impl.prefix` system property to pick the `TwoStacksPlainDatagramSocketImpl` implementation
+. Use the `impl.prefix` system property to pick the `TwoStacksPlainDatagramSocketImpl` implementation, e.g. `-Dimpl.prefix=TwoStacksPlain`
+
