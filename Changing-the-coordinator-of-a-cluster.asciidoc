@@ -1,4 +1,4 @@
-Here's code to change the coordinator of a cluster programmatically. The coordinator moves to the end of the view.
+Here's code to change the coordinator of a cluster programmatically. The coordinator moves to the end of the view. Replace the ref to "/home/bela/fast.xml" with your own configuration.
 
 [source,java]
 ----
