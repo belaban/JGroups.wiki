@@ -1,4 +1,7 @@
-Here's code to change the coordinator of a cluster programmatically. The coordinator moves to the end of the view. Replace the ref to "/home/bela/fast.xml" with your own configuration.
+Here's code to change the coordinator of a cluster programmatically. The coordinator moves to the end of the view. Replace the ref to `"/home/bela/fast.xml"` with your own configuration.
+Note that delta views cannot be used, so I'm turning this off in GMS before connecting the channel.
+
+The code works by taking the current view at the coordinator (`{A,B,C}`), removing the coordinator (`A`) and adding it at the end, so we now have `{B,C,A}`. The current coordinator `A` then mcasts this new view to all members and the new coordinator is now `B`.
 
 [source,java]
 ----
