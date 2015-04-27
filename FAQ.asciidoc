@@ -26,4 +26,41 @@ The other implementation, `TwoStacksPlainDatagramSocketImpl`, *does* implement `
 . Force use of IPv4: `-Djava.net.preferIPv4Stack=true`
 . Use the `impl.prefix` system property to pick the `TwoStacksPlainDatagramSocketImpl` implementation, e.g. `-Dimpl.prefix=TwoStacksPlain`
 . Set the `DatagramSocketFactoryImpl` programmatically:
+----
+public class bla2 {
+    protected static String         socket_impl_name="java.net.TwoStacksPlainDatagramSocketImpl";
+    protected static Class<?>       clazz;
+    protected static Constructor<?> ctor;
+
+    static {
+        try {
+            clazz=Class.forName(socket_impl_name);
+            ctor=clazz.getDeclaredConstructors()[0];
+            ctor.setAccessible(true);
+        }
+        catch(ClassNotFoundException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        DatagramSocket.setDatagramSocketImplFactory(new MyDatagramSocketFactory());
+        DatagramSocket sock=new DatagramSocket(7500);
+    }
+
+    protected static class MyDatagramSocketFactory implements DatagramSocketImplFactory {
+        public MyDatagramSocketFactory() {
+        }
+
+        public DatagramSocketImpl createDatagramSocketImpl() {
+            try {
+                return (DatagramSocketImpl)ctor.newInstance();
+            }
+            catch(Exception ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+    }
+}
+----
 
