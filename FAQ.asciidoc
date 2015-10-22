@@ -1,6 +1,6 @@
 = Frequently asked questions
 
-== Windows issue with setting `UDP.ip_ttl`
+== Windows issue with setting `UDP.ip_ttl` in IPv6 (read the update at the end !)
 This fails with the following exception:
 ----
 SEVERE: failed setting ip_ttl
@@ -63,4 +63,7 @@ public class bla2 {
     }
 }
 ----
+
+=== Update: fixed in JGroups 3.6.7
+This problem has been fixed in https://issues.jboss.org/browse/JGRP-1970: instead of using a `DatagramSocket` to send multicasts, I reverted to using a `MulticastSocket` which supports `setTimeToLive()` by using the `TwoStacksPlainDatagramSocketImpl`.
 
