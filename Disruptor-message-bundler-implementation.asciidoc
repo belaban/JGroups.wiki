@@ -1,10 +1,10 @@
+
+
 [source,java]
 ----
     protected class DisruptorBundler extends BaseBundler implements EventHandler<MessageEvent> {
         protected final Disruptor<MessageEvent>               disruptor;
         protected com.lmax.disruptor.RingBuffer<MessageEvent> buf;
-
-
 
         protected DisruptorBundler(int capacity) {
             disruptor=new Disruptor<>(new MessageEventFactory(), capacity, new DefaultThreadFactory("disruptor", false, true),
