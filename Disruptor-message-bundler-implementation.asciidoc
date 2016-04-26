@@ -1,0 +1,61 @@
+[source,java]
+----
+    protected class DisruptorBundler extends BaseBundler implements EventHandler<MessageEvent> {
+        protected final Disruptor<MessageEvent>               disruptor;
+        protected com.lmax.disruptor.RingBuffer<MessageEvent> buf;
+
+
+
+        protected DisruptorBundler(int capacity) {
+            disruptor=new Disruptor<>(new MessageEventFactory(), capacity, new DefaultThreadFactory("disruptor", false, true),
+                                      ProducerType.MULTI, new SleepingWaitStrategy());
+            disruptor.handleEventsWith(this);
+        }
+
+        public int getBufferSize() {return buf.getBufferSize();}
+
+        public synchronized void start() {
+            disruptor.start();
+            buf=disruptor.getRingBuffer();
+        }
+
+        public synchronized void stop() {
+            disruptor.shutdown();
+        }
+
+        public void send(Message msg) throws Exception {
+            long seqno=buf.next();
+            try {
+                MessageEvent event=buf.get(seqno);
+                event.set(msg);
+            }
+            finally {
+                buf.publish(seqno);
+            }
+        }
+
+        public void onEvent(MessageEvent event, long sequence, boolean endOfBatch) throws Exception {
+            Message msg=event.msg;
+            try {
+                long size=msg.size();
+                if(count + size >= max_bundle_size)
+                    sendBundledMessages();
+                addMessage(msg, size);
+                if(endOfBatch)
+                    sendBundledMessages(); // else wait for the next event
+            }
+            catch(Throwable t) {
+            }
+        }
+    }
+----
+
+In TP.start(), the following code has to be added:
+
+[source,java]
+----
+ else if(bundler_type.startsWith("disruptor")) {
+                bundler=new DisruptorBundler(bundler_capacity);
+ }
+----
+
