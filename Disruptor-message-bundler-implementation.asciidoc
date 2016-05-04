@@ -1,6 +1,6 @@
-I recently implemented a DisruptorBundler, which uses LMAX Disruptor (3.3.4) as message bundler implementation, and compared it with TransferQueueBundler. The code is below.
+I recently implemented a `DisruptorBundler`, which uses LMAX Disruptor (3.3.4) as message bundler implementation, and compared it with `TransferQueueBundler`. The code is at [1].
 
-The setup used mode=MULTI which is optimized for many producers (sender threads).
+The setup used `mode=MULTI` which is optimized for many producers (sender threads).
 
 I used UPerf as test. Unfortunately, UPerf only measures throughput, but I'll soon add latency and then re-test, so we have those numbers, too.
 
@@ -15,62 +15,6 @@ The other strategies were the same or slower than TransferQueueBundler.
 
 I remember vaguely having read that Disruptor's design requires only few threads to run best, so I might come back to it once we've reduced our thread usage. 
 
-[source,java]
-----
-    protected class DisruptorBundler extends BaseBundler implements EventHandler<MessageEvent> {
-        protected final Disruptor<MessageEvent>               disruptor;
-        protected com.lmax.disruptor.RingBuffer<MessageEvent> buf;
+I intend to make this a separate project under github.com/jgroups-extras, but for now it is part of IspnPerfTest (github.com/belaban/IspnPerfTest).
 
-        protected DisruptorBundler(int capacity) {
-            disruptor=new Disruptor<>(new MessageEventFactory(), capacity, new DefaultThreadFactory("disruptor", false, true),
-                                      ProducerType.MULTI, new SleepingWaitStrategy());
-            disruptor.handleEventsWith(this);
-        }
-
-        public int getBufferSize() {return buf.getBufferSize();}
-
-        public synchronized void start() {
-            disruptor.start();
-            buf=disruptor.getRingBuffer();
-        }
-
-        public synchronized void stop() {
-            disruptor.shutdown();
-        }
-
-        public void send(Message msg) throws Exception {
-            long seqno=buf.next();
-            try {
-                MessageEvent event=buf.get(seqno);
-                event.set(msg);
-            }
-            finally {
-                buf.publish(seqno);
-            }
-        }
-
-        public void onEvent(MessageEvent event, long sequence, boolean endOfBatch) throws Exception {
-            Message msg=event.msg;
-            try {
-                long size=msg.size();
-                if(count + size >= max_bundle_size)
-                    sendBundledMessages();
-                addMessage(msg, size);
-                if(endOfBatch)
-                    sendBundledMessages(); // else wait for the next event
-            }
-            catch(Throwable t) {
-            }
-        }
-    }
-----
-
-In TP.start(), the following code has to be added:
-
-[source,java]
-----
- else if(bundler_type.startsWith("disruptor")) {
-                bundler=new DisruptorBundler(bundler_capacity);
- }
-----
-
+[1] https://github.com/belaban/IspnPerfTest/blob/master/src/org/perf/DisruptorBundler.java
