@@ -15,6 +15,5 @@ The other strategies were the same or slower than TransferQueueBundler.
 
 I remember vaguely having read that Disruptor's design requires only few threads to run best, so I might come back to it once we've reduced our thread usage. 
 
-I intend to make this a separate project under github.com/jgroups-extras, but for now it is part of IspnPerfTest (github.com/belaban/IspnPerfTest).
 
-[1] https://github.com/belaban/IspnPerfTest/blob/master/src/org/perf/DisruptorBundler.java
+[1] https://github.com/jgroups-extras/disruptor-bundler
